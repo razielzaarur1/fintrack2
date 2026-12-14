@@ -1,0 +1,17 @@
+# Opt-in: serve the site + API + MCP over plain HTTP on ONE LAN address (no internet exposure,
+# no TLS). Cookies drop the Secure flag (required over HTTP). Web Push and the Telegram Mini App
+# need HTTPS, so they do not work in this mode; the Mini App port stays on localhost.
+#   LAN_IP=192.168.1.10 HTTP_PORT=18080 docker compose -p ft2 -f docker-compose.yml -f docker-compose.lan-http.yml up -d --build
+services:
+  api:
+    environment:
+      INSECURE_COOKIES: "1"
+      # The address of the site in Telegram messages (the live view for passing a CAPTCHA by hand).
+      PUBLIC_WEB_URL: "http://${LAN_IP:?set LAN_IP}:${HTTP_PORT:-18080}"
+  # The additional user's site on the home network too. Its sign-in there is not accepted from outside.
+  memberweb:
+    ports:
+      - "${LAN_IP:?set LAN_IP}:${MEMBER_PORT:-18090}:8081"
+  web:
+    ports:
+      - "${LAN_IP:?set LAN_IP}:${HTTP_PORT:-18080}:8080"

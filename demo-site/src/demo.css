@@ -1,0 +1,4 @@
+/* The real app's design system, plus its sources for Tailwind to scan. */
+@import "../../apps/web/src/index.css";
+@source "../../apps/web/src";
+@source "./";

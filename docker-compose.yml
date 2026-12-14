@@ -1,0 +1,275 @@
+# FinTrack 2 – docker compose -p ft2 up -d --build
+# Published ports:
+#   ${TAILSCALE_IP}:${WEB_PORT} → site + API + MCP (Tailscale only – set TAILSCALE_IP to the server's 100.x address)
+#   ${TMA_BIND}:${TMA_PORT}     → Telegram Mini App only (Telegram-authenticated; 127.0.0.1 until TMA_BIND is set)
+#   127.0.0.1:${MEMBER_PORT}    → the additional user's site (view, edit transactions); a tunnel on this server opens it
+# Keys: file mode (keygen volume) by default; TPM mode → see docker-compose.tpm.yml and SETUP_GUIDE.
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  tmpfs: ["/tmp:size=64m"]
+
+services:
+  keygen:
+    build: { context: ., target: keygen }
+    image: ft2/keygen:local
+    volumes: ["keys:/keys"]
+    network_mode: none
+    restart: "no"
+
+  postgres:
+    image: postgres:16-alpine@sha256:aa6cb33cf4c19c765cefcf48d96176258800870a9a1e930ad126200f9d825139
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/fintrack-keys/db_superuser_password
+      TZ: Asia/Jerusalem
+      PGTZ: Asia/Jerusalem
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - { type: volume, source: keys, target: /run/fintrack-keys, read_only: true, volume: { subpath: postgres } }
+    networks: [backend, memberdb]
+    depends_on: { keygen: { condition: service_completed_successfully } }
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -q"], interval: 5s, retries: 30 }
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  dbinit:
+    build: { context: ., target: dbinit }
+    image: ft2/dbinit:local
+    volumes: [{ type: volume, source: keys, target: /run/fintrack-keys, read_only: true, volume: { subpath: dbinit } }]
+    networks: [backend]
+    depends_on: { postgres: { condition: service_healthy } }
+    restart: "no"
+
+  api:
+    <<: *hardening
+    build: { context: ., target: api }
+    image: ft2/api:local
+    environment:
+      DB_HOST: postgres
+      TZ: Asia/Jerusalem
+      KEY_PROTECTION: ${KEY_PROTECTION:-file}
+      LOG_LEVEL: info
+      # sha256 of the alert-only token used by the Claude Code guard hook (not a secret: a hash; empty = off)
+      CLAUDE_ALERT_TOKEN_SHA256: ${CLAUDE_ALERT_TOKEN_SHA256:-}
+      LINK_READER_URL: http://linkreader:4300
+      # Requests coming from the link reader's network are refused.
+      LINKS_SUBNET: 10.231.0.0/28
+      # Its only way out: the outbound proxy (Telegram, Gemini, exchange rates, Web Push). Nothing else is reachable.
+      NODE_USE_ENV_PROXY: "1"
+      HTTPS_PROXY: http://outproxy:3128
+      HTTP_PROXY: http://outproxy:3128
+      NO_PROXY: postgres,linkreader,localhost,127.0.0.1
+    volumes:
+      - { type: volume, source: keys, target: /run/fintrack-keys, read_only: true, volume: { subpath: api } }
+      - uploads:/data/uploads
+    networks: [backend, outbound, links]
+    depends_on: { dbinit: { condition: service_completed_successfully } }
+
+  # The database, the keys and the bank logins. No browser and no way out: it hands one login to the scraper sandbox.
+  worker:
+    <<: *hardening
+    build: { context: ., target: worker }
+    image: ft2/worker:local
+    environment:
+      DB_HOST: postgres
+      TZ: Asia/Jerusalem
+      SCRAPER_HOST: scraper
+    volumes:
+      - { type: volume, source: keys, target: /run/fintrack-keys, read_only: true, volume: { subpath: worker } }
+    networks: [backend, scraperlink]
+    depends_on: { api: { condition: service_started }, scraper: { condition: service_started } }
+
+  # Chromium and the scraper library. No database, no keys: it gets one login's details for one scrape from the worker.
+  # Chromium's own sandbox is on (the seccomp profile allows its namespaces; still no capability at all).
+  scraper:
+    <<: *hardening
+    build: { context: ., target: scraper }
+    image: ft2/scraper:local
+    environment:
+      TZ: Asia/Jerusalem
+      SCRAPER_PROXY: http://squid:3128
+      # Some scrapers (Cal, OneZero) fetch the data from Node itself after the login, not from the browser: those
+      # requests take the same allow-listed proxy. This network has no other way out.
+      NODE_USE_ENV_PROXY: "1"
+      HTTPS_PROXY: http://squid:3128
+      HTTP_PROXY: http://squid:3128
+      NO_PROXY: localhost,127.0.0.1
+    security_opt: ["no-new-privileges:true", "seccomp=./infra/seccomp/chromium.json"]
+    volumes: ["profiles:/data/profiles"]
+    tmpfs: ["/tmp:size=512m", "/home/worker:size=64m"]
+    shm_size: 256m
+    networks: [scrape, scraperlink]
+
+  squid:
+    image: ubuntu/squid:6.6-24.04_beta@sha256:6a097f68bae708cedbabd6188d68c7e2e7a38cedd05a176e1cc0ba29e3bbe029
+    volumes: ["./infra/squid/squid.conf:/etc/squid/squid.conf:ro"]
+    networks: [scrape, egress]
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+
+  # The API's and the bot's only way out: HTTPS to Telegram, Gemini, the exchange rates and Web Push (infra/squid/outbound.conf).
+  outproxy:
+    image: ubuntu/squid:6.6-24.04_beta@sha256:6a097f68bae708cedbabd6188d68c7e2e7a38cedd05a176e1cc0ba29e3bbe029
+    volumes: ["./infra/squid/outbound.conf:/etc/squid/squid.conf:ro"]
+    networks: [outbound, egress]
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+
+  bot:
+    <<: *hardening
+    build: { context: ., target: bot }
+    image: ft2/bot:local
+    environment: { API_URL: "http://api:4000", TZ: Asia/Jerusalem, NODE_USE_ENV_PROXY: "1", HTTPS_PROXY: "http://outproxy:3128", HTTP_PROXY: "http://outproxy:3128", NO_PROXY: "api,localhost,127.0.0.1" }
+    volumes: [{ type: volume, source: keys, target: /run/fintrack-keys, read_only: true, volume: { subpath: bot } }]
+    networks: [backend, outbound]
+    depends_on: { api: { condition: service_started } }
+
+  mcp:
+    <<: *hardening
+    build: { context: ., target: mcp }
+    image: ft2/mcp:local
+    environment: { API_URL: "http://api:4000" }
+    networks: [backend]
+    depends_on: { api: { condition: service_started } }
+
+  # Opens receipt links. It reads pages from untrusted addresses, so it gets nothing: no database, keys or volumes.
+  linkreader:
+    <<: *hardening
+    build: { context: ., target: linkreader }
+    image: ft2/linkreader:local
+    environment: { FILTER_PROXY: "http://linkfilter:3129", TZ: Asia/Jerusalem }
+    # Chromium's own sandbox is on (the seccomp profile allows its namespaces; still no capability at all).
+    security_opt: ["no-new-privileges:true", "seccomp=./infra/seccomp/chromium.json"]
+    tmpfs: ["/tmp:size=256m", "/home/reader:size=64m"]
+    shm_size: 256m
+    mem_limit: 1g
+    pids_limit: 400
+    networks: [links]
+    depends_on: [linkfilter]
+
+  # Its only way out: HTTPS to public internet addresses (nothing on the home network or between the services).
+  linkfilter:
+    <<: *hardening
+    build: { context: ., target: linkfilter }
+    image: ft2/linkfilter:local
+    mem_limit: 256m
+    networks: [links, egress]
+
+  web:
+    build: { context: ., target: web }
+    image: ft2/web:local
+    ports:
+      - "${TAILSCALE_IP:-127.0.0.1}:${WEB_PORT:-18443}:8443"
+      # Closed until chosen: TMA_BIND=<the Tailscale address, or 0.0.0.0 for the internet> opens the Mini App.
+      - "${TMA_BIND:-127.0.0.1}:${TMA_PORT:-19443}:9443"
+    volumes: ["${TLS_DIR:-./infra/nginx/certs}:/certs:ro"]
+    tmpfs: ["/tmp:size=32m", "/etc/nginx/tls:size=1m,uid=101"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [backend, edge]
+    depends_on: [api, mcp]
+    restart: unless-stopped
+
+  # The additional user's site. It is meant to be opened to the internet, so it shares no network with the other
+  # services except the database, which it enters as a user that cannot read bank logins or secrets. It has no way out.
+  member:
+    <<: *hardening
+    build: { context: ., target: member }
+    image: ft2/member:local
+    environment: { DB_HOST: postgres, TZ: Asia/Jerusalem }
+    volumes:
+      - { type: volume, source: keys, target: /run/fintrack-keys, read_only: true, volume: { subpath: member } }
+      - { type: volume, source: uploads, target: /data/uploads, read_only: true }
+    mem_limit: 768m
+    pids_limit: 200
+    networks: [memberdb, memberlink]
+    depends_on: { dbinit: { condition: service_completed_successfully }, api: { condition: service_started } }
+
+  memberweb:
+    <<: *hardening
+    build: { context: ., target: memberweb }
+    image: ft2/memberweb:local
+    ports: ["127.0.0.1:${MEMBER_PORT:-18090}:8080"]
+    mem_limit: 128m
+    pids_limit: 50
+    networks: [memberlink, memberfront]
+    depends_on: [member]
+
+  docker-events:
+    image: tecnativa/docker-socket-proxy:0.3@sha256:9e4b9e7517a6b660f2cc903a19b257b1852d5b3344794e3ea334ff00ae677ac2
+    environment: { EVENTS: 1, PING: 1, CONTAINERS: 0, IMAGES: 0, NETWORKS: 0, VOLUMES: 0, EXEC: 0, POST: 0, INFO: 0, VERSION: 1 }
+    volumes: ["/var/run/docker.sock:/var/run/docker.sock:ro"]
+    networks: [backend]
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+
+  watchdog:
+    <<: *hardening
+    build: { context: ., target: watchdog }
+    image: ft2/watchdog:local
+    environment: { API_URL: "http://api:4000", DOCKER_EVENTS_URL: "http://docker-events:2375", COMPOSE_PROJECT: "ft2" }
+    volumes: [{ type: volume, source: keys, target: /run/fintrack-keys, read_only: true, volume: { subpath: watchdog } }]
+    networks: [backend]
+    depends_on: [api, docker-events]
+
+  backup:
+    build: { context: ., target: backup }
+    image: ft2/backup:local
+    environment: { DB_HOST: postgres, BACKUP_EVERY_HOURS: 24, BACKUP_KEEP_DAYS: 30, TZ: Asia/Jerusalem }
+    volumes:
+      - { type: volume, source: keys, target: /run/fintrack-keys, read_only: true, volume: { subpath: backup } }
+      - "${BACKUP_DIR:-./backups}:/backups"
+    read_only: true
+    tmpfs: ["/tmp:size=16m"]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, FOWNER, SETUID, SETGID]
+    networks: [backend]
+    depends_on: { dbinit: { condition: service_completed_successfully } }
+    restart: unless-stopped
+
+# Docker on this server is short of address pools, so internal services share one internal
+# network; the scraper is still isolated on its own internal network behind the squid allow-list.
+networks:
+  edge: {}
+  backend: { internal: true }
+  scrape: { internal: true }
+  egress: {}
+  # API, link reader and its filter only. The range is set by hand because Docker's automatic ranges on this server
+  # are almost used up. "isolated": the server itself has no address here, so its services cannot be reached.
+  links:
+    internal: true
+    driver_opts: { com.docker.network.bridge.gateway_mode_ipv4: isolated }
+    ipam: { config: [{ subnet: 10.231.0.0/28 }] }
+  # The additional user's site: database ↔ its API ↔ its web server ↔ this server's local port.
+  memberdb:
+    internal: true
+    driver_opts: { com.docker.network.bridge.gateway_mode_ipv4: isolated }
+    ipam: { config: [{ subnet: 10.231.0.16/28 }] }
+  memberlink:
+    internal: true
+    driver_opts: { com.docker.network.bridge.gateway_mode_ipv4: isolated }
+    ipam: { config: [{ subnet: 10.231.0.32/28 }] }
+  # The API and the bot ↔ the outbound proxy.
+  outbound:
+    internal: true
+    driver_opts: { com.docker.network.bridge.gateway_mode_ipv4: isolated }
+    ipam: { config: [{ subnet: 10.231.0.64/28 }] }
+  # The worker ↔ the scraper sandbox (one login's details per scrape pass here, and nowhere else).
+  scraperlink:
+    internal: true
+    driver_opts: { com.docker.network.bridge.gateway_mode_ipv4: isolated }
+    ipam: { config: [{ subnet: 10.231.0.80/28 }] }
+  # A published port needs a network that is not internal. Without address translation nothing comes back from outside.
+  memberfront:
+    driver_opts: { com.docker.network.bridge.enable_ip_masquerade: "false" }
+    ipam: { config: [{ subnet: 10.231.0.48/28 }] }
+
+volumes:
+  keys: {}
+  pgdata: {}
+  uploads: {}
+  profiles: {}

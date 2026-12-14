@@ -1,0 +1,13 @@
+[Unit]
+Description=FinTrack 2 – unseal keys into tmpfs before Docker starts
+Before=docker.service
+After=tcsd.service local-fs.target
+Wants=tcsd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/fintrack-keys.sh unseal
+
+[Install]
+WantedBy=multi-user.target

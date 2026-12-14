@@ -1,0 +1,10 @@
+{
+  "name": "@fintrack/linkreader",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node src/render-main.ts" },
+  "dependencies": {
+    "puppeteer-core": "^24.40.0"
+  }
+}

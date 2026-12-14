@@ -1,0 +1,17 @@
+{
+  "name": "@fintrack/app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@fintrack/ai": "*",
+    "@fintrack/contracts": "*",
+    "@fintrack/core": "*",
+    "@fintrack/crypto": "*",
+    "@fintrack/db": "*",
+    "@fintrack/finql": "*"
+  }
+}

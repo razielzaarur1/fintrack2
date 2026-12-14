@@ -1,0 +1,26 @@
+{
+  "name": "@fintrack/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/helmet": "^13.2.0",
+    "@fastify/multipart": "^10.1.9",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fintrack/ai": "*",
+    "@fintrack/app": "*",
+    "@fintrack/contracts": "*",
+    "@fintrack/core": "*",
+    "@fintrack/crypto": "*",
+    "@fintrack/db": "*",
+    "@fintrack/finql": "*",
+    "@ip-location-db/geo-whois-asn-country": "2.3.2026061719",
+    "fastify": "^5.12.8",
+    "web-push": "^3.6.7",
+    "zod": "^4.1.0"
+  }
+}

@@ -1,0 +1,25 @@
+# TPM / sealed-keys mode: keys come from the host tmpfs (/run/fintrack2-keys), unsealed at boot by
+# fintrack-keys.service. Use together with the main file:
+#   docker compose -p ft2 -f docker-compose.yml -f docker-compose.tpm.yml up -d
+services:
+  keygen:
+    profiles: ["never"]
+  postgres:
+    volumes: !override
+      - pgdata:/var/lib/postgresql/data
+      - /run/fintrack2-keys/postgres:/run/fintrack-keys:ro
+    depends_on: !reset {}
+  dbinit:
+    volumes: !override ["/run/fintrack2-keys/dbinit:/run/fintrack-keys:ro"]
+  api:
+    volumes: !override ["/run/fintrack2-keys/api:/run/fintrack-keys:ro", "uploads:/data/uploads"]
+  member:
+    volumes: !override ["/run/fintrack2-keys/member:/run/fintrack-keys:ro", "uploads:/data/uploads:ro"]
+  worker:
+    volumes: !override ["/run/fintrack2-keys/worker:/run/fintrack-keys:ro"]
+  bot:
+    volumes: !override ["/run/fintrack2-keys/bot:/run/fintrack-keys:ro"]
+  watchdog:
+    volumes: !override ["/run/fintrack2-keys/watchdog:/run/fintrack-keys:ro"]
+  backup:
+    volumes: !override ["/run/fintrack2-keys/backup:/run/fintrack-keys:ro", "${BACKUP_DIR:-./backups}:/backups"]

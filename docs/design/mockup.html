@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FinTrack 2 – הצעת עיצוב</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+/* ── Design tokens ─────────────────────────────────────────────── */
+:root {
+  --font: "Heebo", system-ui, sans-serif;
+  --num: "Rubik", "Heebo", system-ui, sans-serif;
+  --r-lg: 22px; --r-md: 16px; --r-sm: 11px;
+  --ease: cubic-bezier(.2,.7,.2,1);
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #070b16; --bg-2: #0b1122;
+  --surface-1: #111827; --surface-2: #162036; --surface-3: #1c2843;
+  --line: rgba(148,163,184,.10); --line-2: rgba(148,163,184,.18);
+  --text-primary: #eef2fb; --text-secondary: #a8b3cc; --text-muted: #6f7b96;
+  --brand-a: #7c6cf6; --brand-b: #22d3ee;
+  --glass: rgba(17,24,39,.72);
+  /* validated categorical (dark) – fixed order */
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c; --s7: #9085e9; --s8: #e66767;
+  --seq-100:#172a46; --seq-200:#1c3e6c; --seq-300:#1c5cab; --seq-400:#2a78d6; --seq-500:#5598e7; --seq-600:#9ec5f4;
+  --good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #e66767;
+  --shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 20px 50px -24px rgba(0,0,0,.7);
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f6fb; --bg-2: #eef1f8;
+  --surface-1: #ffffff; --surface-2: #f7f8fc; --surface-3: #eef1f8;
+  --line: rgba(15,23,42,.07); --line-2: rgba(15,23,42,.13);
+  --text-primary: #0b1020; --text-secondary: #4a5470; --text-muted: #8a93a8;
+  --brand-a: #5b4bea; --brand-b: #0891b2;
+  --glass: rgba(255,255,255,.78);
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #6250d6; --s8: #e34948;
+  --seq-100:#e6f0fd; --seq-200:#cde2fb; --seq-300:#9ec5f4; --seq-400:#5598e7; --seq-500:#2a78d6; --seq-600:#184f95;
+  --good: #0ca30c; --warning: #d99400; --serious: #e0703f; --critical: #d03b3b;
+  --shadow: 0 1px 2px rgba(15,23,42,.04), 0 14px 40px -22px rgba(15,23,42,.25);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text-primary); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+body { min-height: 100vh; background:
+  radial-gradient(1100px 520px at 85% -10%, color-mix(in oklab, var(--brand-a) 22%, transparent), transparent 60%),
+  radial-gradient(900px 480px at 5% 0%, color-mix(in oklab, var(--brand-b) 14%, transparent), transparent 60%),
+  var(--bg); }
+.num { font-family: var(--num); font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; letter-spacing: -.01em; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+/* ── Mockup chrome (outside the product) ───────────────────────── */
+.proposal { position: sticky; top: 0; z-index: 50; display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 18px; background: color-mix(in oklab, var(--bg) 82%, transparent); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.proposal .tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.proposal .tab { border: 0; background: transparent; padding: 7px 13px; border-radius: 999px; font-size: 13.5px; color: var(--text-secondary); }
+.proposal .tab.on { background: var(--surface-2); color: var(--text-primary); box-shadow: 0 0 0 1px var(--line-2) inset; }
+.proposal .title { font-weight: 700; font-size: 14px; color: var(--text-secondary); }
+.theme-btn { border: 1px solid var(--line-2); background: var(--surface-1); border-radius: 999px; padding: 7px 14px; font-size: 13px; }
+
+/* ── App shell ─────────────────────────────────────────────────── */
+.app { display: grid; grid-template-columns: 248px 1fr; min-height: calc(100vh - 54px); }
+.side { position: sticky; top: 54px; height: calc(100vh - 54px); padding: 22px 14px; display: flex; flex-direction: column; gap: 4px; border-inline-start: 0; border-inline-end: 1px solid var(--line); background: color-mix(in oklab, var(--surface-1) 55%, transparent); backdrop-filter: blur(10px); }
+.logo { display: flex; align-items: center; gap: 10px; padding: 4px 10px 22px; font-weight: 800; font-size: 19px; letter-spacing: -.02em; }
+.logo-mark { width: 32px; height: 32px; border-radius: 10px; background: conic-gradient(from 210deg, var(--brand-a), var(--brand-b), var(--brand-a)); display: grid; place-items: center; box-shadow: 0 8px 24px -8px color-mix(in oklab, var(--brand-a) 70%, transparent); }
+.logo-mark svg { width: 18px; height: 18px; color: #fff; }
+.nav { display: flex; align-items: center; gap: 11px; padding: 9px 11px; border-radius: 12px; color: var(--text-secondary); font-size: 14.5px; font-weight: 500; text-decoration: none; transition: background .2s var(--ease), color .2s; }
+.nav svg { width: 18px; height: 18px; flex: none; opacity: .85; }
+.nav:hover { background: var(--surface-2); color: var(--text-primary); }
+.nav.on { background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--brand-a) 18%, transparent)); color: var(--text-primary); box-shadow: inset -3px 0 0 var(--brand-a); }
+.nav .count { margin-inline-start: auto; font-family: var(--num); font-size: 11.5px; padding: 1px 8px; border-radius: 999px; background: color-mix(in oklab, var(--warning) 18%, transparent); color: var(--warning); }
+.nav-sep { height: 1px; background: var(--line); margin: 10px 8px; }
+.side-foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.sync { display: flex; gap: 10px; align-items: center; padding: 11px 12px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); font-size: 12.5px; color: var(--text-secondary); }
+.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 0 color-mix(in oklab, var(--good) 60%, transparent); animation: pulse 2.4s infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+.main { padding: 26px 32px 60px; max-width: 1320px; width: 100%; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 26px; }
+.greet h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.025em; }
+.greet p { margin: 4px 0 0; color: var(--text-secondary); font-size: 14.5px; }
+.search { display: flex; align-items: center; gap: 10px; width: 340px; padding: 10px 14px; border-radius: 14px; background: var(--surface-1); border: 1px solid var(--line); color: var(--text-muted); font-size: 14px; box-shadow: var(--shadow); }
+.search kbd { margin-inline-start: auto; font-family: var(--num); font-size: 11px; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--line-2); color: var(--text-muted); }
+.month-pill { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 14px; background: var(--surface-1); border: 1px solid var(--line); font-size: 14px; font-weight: 600; box-shadow: var(--shadow); }
+.month-pill small { color: var(--text-muted); font-weight: 400; }
+
+/* ── Cards & grid ──────────────────────────────────────────────── */
+.grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }
+.card { position: relative; background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 20px 22px; box-shadow: var(--shadow); }
+.card-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.card-h h3 { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--text-secondary); letter-spacing: .005em; }
+.how { border: 0; background: transparent; font-size: 12.5px; color: var(--text-muted); display: inline-flex; gap: 5px; align-items: center; padding: 4px 8px; border-radius: 8px; }
+.how:hover { background: var(--surface-2); color: var(--text-primary); }
+.how svg { width: 14px; height: 14px; }
+.c-12 { grid-column: span 12; } .c-8 { grid-column: span 8; } .c-7 { grid-column: span 7; } .c-6 { grid-column: span 6; } .c-5 { grid-column: span 5; } .c-4 { grid-column: span 4; } .c-3 { grid-column: span 3; }
+
+/* hero */
+.hero { padding: 26px 28px 18px; overflow: hidden; background:
+  radial-gradient(600px 240px at 100% 0%, color-mix(in oklab, var(--brand-a) 16%, transparent), transparent 70%),
+  var(--surface-1); }
+.hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+.hero-label { font-size: 13.5px; color: var(--text-secondary); display: flex; gap: 8px; align-items: center; }
+.hero-amount { font-family: var(--num); font-size: 54px; font-weight: 700; letter-spacing: -.035em; line-height: 1.05; margin: 6px 0 4px; direction: ltr; unicode-bidi: isolate; display: inline-block; }
+.hero-amount .cur { font-size: 32px; color: var(--text-secondary); margin-inline-end: 4px; font-weight: 500; }
+.hero-sub { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13.5px; color: var(--text-secondary); }
+.hero-sub b { color: var(--text-primary); font-weight: 600; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 500; background: var(--surface-2); border: 1px solid var(--line); color: var(--text-secondary); }
+.chip svg { width: 14px; height: 14px; }
+.chip.crit { background: color-mix(in oklab, var(--critical) 13%, transparent); border-color: color-mix(in oklab, var(--critical) 30%, transparent); color: color-mix(in oklab, var(--critical) 85%, var(--text-primary)); }
+.chip.good { background: color-mix(in oklab, var(--good) 12%, transparent); border-color: color-mix(in oklab, var(--good) 28%, transparent); color: color-mix(in oklab, var(--good) 75%, var(--text-primary)); }
+.chip.warn { background: color-mix(in oklab, var(--warning) 12%, transparent); border-color: color-mix(in oklab, var(--warning) 28%, transparent); color: color-mix(in oklab, var(--warning) 80%, var(--text-primary)); }
+.seg { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); }
+.seg button { border: 0; background: transparent; padding: 5px 11px; border-radius: 9px; font-size: 12.5px; color: var(--text-secondary); }
+.seg button.on { background: var(--surface-1); color: var(--text-primary); box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+
+/* alert banner */
+.alert { display: flex; gap: 14px; align-items: center; padding: 15px 18px; border-radius: var(--r-md); margin-bottom: 18px;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--critical) 14%, var(--surface-1)), var(--surface-1));
+  border: 1px solid color-mix(in oklab, var(--critical) 28%, transparent); }
+.alert-ic { width: 38px; height: 38px; flex: none; border-radius: 12px; display: grid; place-items: center; background: color-mix(in oklab, var(--critical) 18%, transparent); color: var(--critical); }
+.alert-ic svg { width: 20px; height: 20px; }
+.alert b { font-weight: 600; }
+.alert p { margin: 2px 0 0; color: var(--text-secondary); font-size: 13.5px; }
+.alert .btn-sm { margin-inline-start: auto; }
+
+/* kpis */
+.kpi .label { font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; }
+.kpi .dot { width: 8px; height: 8px; border-radius: 3px; }
+.kpi .val { font-family: var(--num); font-size: 30px; font-weight: 700; letter-spacing: -.03em; margin: 8px 0 6px; direction: ltr; unicode-bidi: isolate; display: inline-block; }
+.kpi .foot { font-size: 12.5px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+.delta { display: inline-flex; align-items: center; gap: 3px; font-family: var(--num); font-weight: 600; font-size: 12px; padding: 1px 7px; border-radius: 999px; }
+.delta.up { color: color-mix(in oklab, var(--critical) 80%, var(--text-primary)); background: color-mix(in oklab, var(--critical) 12%, transparent); }
+.delta.down { color: color-mix(in oklab, var(--good) 80%, var(--text-primary)); background: color-mix(in oklab, var(--good) 12%, transparent); }
+.spark { width: 100%; height: 34px; margin-top: 6px; }
+.meter { height: 7px; border-radius: 99px; background: var(--surface-3); overflow: hidden; display: flex; gap: 2px; }
+.meter > span { display: block; height: 100%; border-radius: 99px; }
+
+/* buttons */
+.btn { border: 0; border-radius: 12px; padding: 9px 15px; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; }
+.btn svg { width: 16px; height: 16px; }
+.btn-primary { color: #fff; background: linear-gradient(135deg, var(--brand-a), color-mix(in oklab, var(--brand-a) 55%, var(--brand-b))); box-shadow: 0 8px 22px -10px var(--brand-a); }
+.btn-ghost { background: var(--surface-2); border: 1px solid var(--line); color: var(--text-primary); }
+.btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 10px; }
+
+/* charts */
+svg.chart { display: block; width: 100%; overflow: visible; direction: ltr; }
+.axis text, .tick { fill: var(--text-muted); font-family: var(--num); font-size: 11px; }
+.grid-line { stroke: var(--line); stroke-width: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--text-secondary); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 6px; vertical-align: -1px; }
+.tip { position: fixed; z-index: 100; pointer-events: none; background: var(--surface-3); color: var(--text-primary); border: 1px solid var(--line-2); border-radius: 12px; padding: 9px 12px; font-size: 12.5px; box-shadow: 0 16px 40px -12px rgba(0,0,0,.5); opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s; min-width: 150px; }
+.tip.on { opacity: 1; transform: none; }
+.tip .t-h { color: var(--text-muted); font-size: 11.5px; margin-bottom: 4px; }
+.tip .t-r { display: flex; justify-content: space-between; gap: 14px; }
+.tip .t-r i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-inline-end: 6px; }
+
+/* donut legend table */
+.cat-row { display: grid; grid-template-columns: 14px 1fr auto auto; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.cat-row:last-child { border-bottom: 0; }
+.cat-row i { width: 10px; height: 10px; border-radius: 3px; }
+.cat-row .pct { color: var(--text-muted); font-family: var(--num); font-size: 12px; width: 38px; text-align: left; }
+
+/* lists */
+.row { display: flex; align-items: center; gap: 12px; padding: 11px 4px; border-bottom: 1px solid var(--line); }
+.row:last-child { border-bottom: 0; }
+.avatar { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none; }
+.row .grow { flex: 1; min-width: 0; }
+.row .t1 { font-weight: 600; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .t2 { font-size: 12.5px; color: var(--text-muted); display: flex; gap: 6px; align-items: center; margin-top: 2px; flex-wrap: wrap; }
+.amt { font-family: var(--num); font-weight: 600; font-size: 15px; direction: ltr; unicode-bidi: isolate; }
+.amt.in { color: color-mix(in oklab, var(--good) 80%, var(--text-primary)); }
+.tag { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 7px; font-size: 11.5px; font-weight: 500; background: var(--surface-2); color: var(--text-secondary); border: 1px solid var(--line); }
+.tag i { width: 7px; height: 7px; border-radius: 2px; }
+.pending-amt { text-decoration: underline dashed; text-underline-offset: 4px; text-decoration-color: var(--text-muted); }
+
+/* budgets */
+.bud { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.bud:last-child { border-bottom: 0; }
+.bud-h { display: flex; justify-content: space-between; font-size: 13.5px; margin-bottom: 7px; align-items: center; }
+.bud-h small { color: var(--text-muted); font-family: var(--num); }
+.status { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; }
+.status svg { width: 13px; height: 13px; }
+
+/* heatmap */
+.heat { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; direction: rtl; }
+.heat div { aspect-ratio: 1; border-radius: 7px; position: relative; }
+.heat .dow { aspect-ratio: auto; font-size: 11px; color: var(--text-muted); text-align: center; }
+
+/* ── Transactions screen ───────────────────────────────────────── */
+.toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+.filter { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 12px; background: var(--surface-1); border: 1px solid var(--line); font-size: 13.5px; color: var(--text-secondary); }
+.filter.on { border-color: color-mix(in oklab, var(--brand-a) 50%, transparent); color: var(--text-primary); background: color-mix(in oklab, var(--brand-a) 10%, var(--surface-1)); }
+.filter svg { width: 15px; height: 15px; }
+.day { font-size: 12.5px; color: var(--text-muted); padding: 16px 4px 6px; display: flex; justify-content: space-between; font-weight: 500; }
+.tx { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 11px 12px; border-radius: 14px; cursor: pointer; transition: background .15s; }
+.tx:hover, .tx.sel { background: var(--surface-2); }
+.tx.sel { box-shadow: 0 0 0 1px color-mix(in oklab, var(--brand-a) 45%, transparent) inset; }
+.split-view { display: grid; grid-template-columns: 1fr 470px; gap: 18px; align-items: start; }
+.drawer { position: sticky; top: 74px; padding: 0; overflow: hidden; }
+.drawer-head { padding: 22px 22px 16px; background: radial-gradient(400px 160px at 100% 0%, color-mix(in oklab, var(--s1) 18%, transparent), transparent 70%); border-bottom: 1px solid var(--line); }
+.drawer-body { padding: 14px 22px 22px; }
+.cat-select { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 13px; border: 1px solid var(--line-2); background: var(--surface-2); margin-top: 14px; font-weight: 600; }
+.cat-select .src { margin-inline-start: auto; font-weight: 500; font-size: 12px; }
+.dtabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin: 0 -22px 14px; padding: 0 16px; overflow-x: auto; }
+.dtabs button { border: 0; background: transparent; padding: 11px 10px; font-size: 13px; color: var(--text-muted); border-bottom: 2px solid transparent; white-space: nowrap; }
+.dtabs button.on { color: var(--text-primary); border-bottom-color: var(--brand-a); font-weight: 600; }
+.decision { padding: 13px 15px; border-radius: 14px; background: color-mix(in oklab, var(--brand-a) 11%, var(--surface-2)); border: 1px solid color-mix(in oklab, var(--brand-a) 25%, transparent); font-size: 13.5px; line-height: 1.55; }
+.pipeline { display: flex; gap: 0; margin: 14px 0; font-size: 11.5px; }
+.pipeline span { flex: 1; text-align: center; padding: 7px 4px; background: var(--surface-2); color: var(--text-muted); border-inline-start: 1px solid var(--line); }
+.pipeline span:first-child { border-radius: 0 10px 10px 0; border: 0; }
+.pipeline span:last-child { border-radius: 10px 0 0 10px; }
+.pipeline span.hit { background: color-mix(in oklab, var(--brand-a) 22%, var(--surface-2)); color: var(--text-primary); font-weight: 600; }
+.pipeline span.skip { text-decoration: line-through; opacity: .55; }
+.ev { display: grid; grid-template-columns: 1fr 64px; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.ev:last-child { border-bottom: 0; }
+.ev .src { font-size: 11.5px; color: var(--text-muted); }
+.score { height: 6px; border-radius: 99px; background: var(--surface-3); overflow: hidden; margin-top: 5px; }
+.score > span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--brand-b), var(--brand-a)); }
+.sig { font-family: var(--num); direction: ltr; display: inline-block; padding: 1px 7px; border-radius: 6px; background: var(--surface-3); font-size: 12.5px; }
+.kv { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; font-size: 13px; margin-top: 14px; }
+.kv dt { color: var(--text-muted); } .kv dd { margin: 0; }
+
+/* ── Mobile mock ───────────────────────────────────────────────── */
+.phones { display: flex; gap: 36px; flex-wrap: wrap; justify-content: center; padding: 10px 0 40px; }
+.phone { width: 380px; height: 790px; border-radius: 52px; padding: 13px; background: linear-gradient(160deg, #2a3350, #0b0f1d); box-shadow: 0 40px 90px -30px rgba(0,0,0,.8), inset 0 0 0 1.5px rgba(255,255,255,.08); }
+.screen { width: 100%; height: 100%; border-radius: 40px; overflow: hidden; background: var(--bg); position: relative; display: flex; flex-direction: column; }
+.notch { position: absolute; top: 9px; left: 50%; transform: translateX(-50%); width: 112px; height: 30px; border-radius: 20px; background: #000; z-index: 5; }
+.m-status { height: 46px; flex: none; }
+.m-body { flex: 1; overflow: hidden; padding: 6px 16px 0; }
+.m-nav { display: flex; justify-content: space-around; padding: 10px 6px 26px; border-top: 1px solid var(--line); background: var(--glass); backdrop-filter: blur(14px); }
+.m-nav div { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; color: var(--text-muted); }
+.m-nav div.on { color: var(--text-primary); }
+.m-nav svg { width: 21px; height: 21px; }
+.m-hero { padding: 18px; border-radius: 24px; background: radial-gradient(300px 160px at 100% 0%, color-mix(in oklab, var(--brand-a) 30%, transparent), transparent 70%), var(--surface-1); border: 1px solid var(--line); }
+.tg-head { display: flex; align-items: center; gap: 10px; padding: 0 16px 12px; border-bottom: 1px solid var(--line); }
+.cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cat-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 11px 6px; border-radius: 14px; background: var(--surface-1); border: 1px solid var(--line); font-size: 11.5px; color: var(--text-secondary); text-align: center; }
+.cat-btn .ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 16px; }
+.cat-btn.on { border-color: color-mix(in oklab, var(--brand-a) 60%, transparent); background: color-mix(in oklab, var(--brand-a) 12%, var(--surface-1)); color: var(--text-primary); }
+
+.screen-wrap[hidden] { display: none !important; }
+.notes-box { margin-top: 34px; padding: 18px 22px; border-radius: var(--r-lg); border: 1px dashed var(--line-2); color: var(--text-secondary); font-size: 14px; line-height: 1.75; }
+.notes-box h4 { margin: 0 0 6px; color: var(--text-primary); }
+@media (max-width: 1100px) { .app { grid-template-columns: 1fr; } .side { display: none; } .c-8,.c-7,.c-6,.c-5,.c-4,.c-3 { grid-column: span 12; } .split-view { grid-template-columns: 1fr; } .search { display: none; } }
+</style>
+</head>
+<body>
+
+<!-- Proposal chrome -->
+<div class="proposal">
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-screen="home">בית</button>
+    <button class="tab" data-screen="tx">תנועות + "למה?"</button>
+    <button class="tab" data-screen="cash">תזרים וקבועים</button>
+    <button class="tab" data-screen="mobile">טלפון + Mini App</button>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <span class="title">FinTrack 2 · הצעת עיצוב · נתוני דמו</span>
+    <button class="theme-btn" id="themeBtn">☀️ מצב בהיר</button>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></symbol>
+    <symbol id="i-flow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-bank" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18L12 4zM5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-cog" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 2.1 5.9L20 11l-5.9 2.1L12 19l-2.1-5.9L4 11l5.9-2.1z"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.2-1.2"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+    <symbol id="i-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17 9 11l4 3 7-8"/><path d="M15 6h5v5"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <aside class="side">
+    <div class="logo"><span class="logo-mark"><svg><use href="#i-logo"/></svg></span>FinTrack</div>
+    <a class="nav on"><svg><use href="#i-home"/></svg>בית</a>
+    <a class="nav"><svg><use href="#i-list"/></svg>תנועות</a>
+    <a class="nav"><svg><use href="#i-inbox"/></svg>תור בדיקה<span class="count">7</span></a>
+    <a class="nav"><svg><use href="#i-chart"/></svg>ניתוח</a>
+    <a class="nav"><svg><use href="#i-flow"/></svg>תזרים וקבועים</a>
+    <a class="nav"><svg><use href="#i-target"/></svg>תקציבים ויעדים</a>
+    <div class="nav-sep"></div>
+    <a class="nav"><svg><use href="#i-search"/></svg>ממצאים</a>
+    <a class="nav"><svg><use href="#i-bank"/></svg>חשבונות</a>
+    <a class="nav"><svg><use href="#i-tag"/></svg>קטגוריות וכללים</a>
+    <a class="nav"><svg><use href="#i-shield"/></svg>מצב מערכת</a>
+    <a class="nav"><svg><use href="#i-cog"/></svg>הגדרות</a>
+    <div class="side-foot">
+      <div class="sync"><span class="pulse"></span><div>כל החשבונות נסרקו<br><span style="color:var(--text-muted)">לפני 42 דקות · הבאה 20:00</span></div></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- ═════════════ HOME ═════════════ -->
+    <section class="screen-wrap" data-screen="home">
+      <div class="topbar">
+        <div class="greet"><h1>ערב טוב, ישראל</h1><p>נשארו לך 18 ימים בחודש · ההוצאות שלך נמוכות ב-6% מהרגיל</p></div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <div class="search"><svg width="16" height="16"><use href="#i-search"/></svg>חפש עסק, סכום, הערה…<kbd>⌘K</kbd></div>
+          <div class="month-pill"><svg width="16" height="16"><use href="#i-cal"/></svg>נובמבר <small>10.11–9.12</small></div>
+        </div>
+      </div>
+
+      <div class="alert">
+        <div class="alert-ic"><svg><use href="#i-alert"/></svg></div>
+        <div><b>חיוב מקס ב-10.12 (₪6,840) גדול מהיתרה הצפויה באותו יום</b>
+          <p>המשכורת נכנסת בדרך כלל בין 8 ל-11 לחודש. בחישוב השמרני היא נכנסת יום אחרי החיוב, ואז היתרה יורדת ל-<span class="num">−₪1,420</span>.</p></div>
+        <button class="btn btn-ghost btn-sm">פרטים</button>
+      </div>
+
+      <div class="grid">
+        <article class="card hero c-12">
+          <div class="hero-top">
+            <div>
+              <div class="hero-label">יתרה אמיתית · עו״ש אוצר החייל <span class="chip good"><svg><use href="#i-check"/></svg>בלי המסגרת</span></div>
+              <div class="hero-amount"><span class="cur">₪</span>15,240</div>
+              <div class="hero-sub"><span>מסגרת פנויה <b class="num">₪10,000</b></span><span>·</span><span>שפל צפוי <b class="num" style="color:var(--critical)">−₪1,420</b> ב-10.12</span><span>·</span><span>אחרי משכורת (11.12) <b class="num">₪11,321</b></span></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end">
+              <div class="seg"><button>7 ימים</button><button class="on">30 ימים</button><button>90 ימים</button></div>
+              <button class="how"><svg><use href="#i-info"/></svg>איך חושב?</button>
+            </div>
+          </div>
+          <svg class="chart" id="forecast" height="230" aria-label="תחזית יתרה ל-30 יום"></svg>
+          <div class="legend" style="margin-top:2px">
+            <span><i style="background:var(--s1)"></i>יתרה צפויה</span>
+            <span><i style="background:transparent;border:1.5px dashed var(--critical)"></i>קו אפס</span>
+            <span><i style="background:var(--s3)"></i>הכנסה צפויה</span>
+            <span><i style="background:var(--s2)"></i>חיוב כרטיס</span>
+          </div>
+        </article>
+
+        <article class="card kpi c-3">
+          <div class="label"><span class="dot" style="background:var(--s3)"></span>הכנסות</div>
+          <div class="val">₪13,173</div>
+          <div class="foot"><span>ממוצע ₪12,973</span></div>
+          <svg class="spark" id="sp1"></svg>
+        </article>
+        <article class="card kpi c-3">
+          <div class="label"><span class="dot" style="background:var(--s2)"></span>הוצאות</div>
+          <div class="val">₪7,412</div>
+          <div class="foot"><span class="delta down">▼ 6%</span>מול הרגיל · <span class="pending-amt num">₪133</span> זמניות</div>
+          <svg class="spark" id="sp2"></svg>
+        </article>
+        <article class="card kpi c-3">
+          <div class="label"><span class="dot" style="background:var(--s7)"></span>שיעור חיסכון</div>
+          <div class="val">38.4%</div>
+          <div class="foot">כולל ₪1,900 פנסיה (נספרת כקבועה)</div>
+          <div class="meter" style="margin-top:14px"><span style="width:24%;background:var(--s7)"></span><span style="width:14%;background:color-mix(in oklab,var(--s7) 45%,transparent)"></span></div>
+        </article>
+        <article class="card kpi c-3">
+          <div class="label"><span class="dot" style="background:var(--s1)"></span>צפי לסוף החודש</div>
+          <div class="val">₪11,960</div>
+          <div class="foot">₪231 ליום משתנה · 12/30 ימים</div>
+          <div class="meter" style="margin-top:14px"><span style="width:40%;background:var(--s1)"></span></div>
+        </article>
+
+        <article class="card c-7">
+          <div class="card-h"><h3>הכנסות מול הוצאות · 12 חודשים</h3><button class="how"><svg><use href="#i-info"/></svg>איך חושב?</button></div>
+          <svg class="chart" id="bars" height="250"></svg>
+          <div class="legend" style="margin-top:6px"><span><i style="background:var(--s3)"></i>הכנסות</span><span><i style="background:var(--s2)"></i>הוצאות</span></div>
+        </article>
+
+        <article class="card c-5">
+          <div class="card-h"><h3>לאן הלך הכסף · נובמבר</h3><button class="how"><svg><use href="#i-info"/></svg>איך חושב?</button></div>
+          <div style="display:grid;grid-template-columns:170px 1fr;gap:18px;align-items:center">
+            <svg class="chart" id="donut" viewBox="0 0 170 170" height="170"></svg>
+            <div id="catlist"></div>
+          </div>
+        </article>
+
+        <article class="card c-4">
+          <div class="card-h"><h3>תור בדיקה</h3><span class="chip warn"><svg><use href="#i-inbox"/></svg>7 פריטים</span></div>
+          <div class="row"><div class="avatar" style="background:color-mix(in oklab,var(--s7) 18%,transparent);color:var(--s7)"><svg width="18" height="18"><use href="#i-link"/></svg></div>
+            <div class="grow"><div class="t1">באיזה חיוב מדובר?</div><div class="t2">חיוב בבנק ₪4,210 מתאים לשני דפי חיוב</div></div><button class="btn btn-ghost btn-sm">בחר</button></div>
+          <div class="row"><div class="avatar" style="background:color-mix(in oklab,var(--s4) 18%,transparent);color:var(--s4)">?</div>
+            <div class="grow"><div class="t1">FACEBK *ADS</div><div class="t2">ללא סיווג · <span class="num">₪89</span></div></div><button class="btn btn-ghost btn-sm">סווג</button></div>
+          <div class="row"><div class="avatar" style="background:color-mix(in oklab,var(--s1) 18%,transparent);color:var(--s1)">₪</div>
+            <div class="grow"><div class="t1">העברה מאבי כהן</div><div class="t2">הכנסה לא מסווגת · <span class="num">₪1,200</span></div></div><button class="btn btn-ghost btn-sm">סווג</button></div>
+        </article>
+
+        <article class="card c-4">
+          <div class="card-h"><h3>תקציבים</h3><button class="how">הכל</button></div>
+          <div class="bud"><div class="bud-h"><span>אוכלים בחוץ</span><span class="status" style="color:var(--critical)"><svg><use href="#i-alert"/></svg>חריגה</span></div>
+            <div class="meter"><span style="width:100%;background:var(--critical)"></span></div><div class="bud-h" style="margin:6px 0 0"><small>₪1,512 / ₪1,300</small><small>116%</small></div></div>
+          <div class="bud"><div class="bud-h"><span>סופר ומכולת</span><span class="status" style="color:var(--warning)"><svg><use href="#i-info"/></svg>בקצב גבוה</span></div>
+            <div class="meter"><span style="width:72%;background:var(--warning)"></span></div><div class="bud-h" style="margin:6px 0 0"><small>₪1,730 / ₪2,400</small><small>72% · 40% מהחודש</small></div></div>
+          <div class="bud"><div class="bud-h"><span>רכב ותחבורה</span><span class="status" style="color:var(--good)"><svg><use href="#i-check"/></svg>בסדר</span></div>
+            <div class="meter"><span style="width:38%;background:var(--good)"></span></div><div class="bud-h" style="margin:6px 0 0"><small>₪456 / ₪1,200</small><small>38%</small></div></div>
+        </article>
+
+        <article class="card c-4">
+          <div class="card-h"><h3>הוצאה יומית · נובמבר</h3><button class="how"><svg><use href="#i-info"/></svg>איך חושב?</button></div>
+          <div class="heat" id="heat"></div>
+          <div class="legend" style="margin-top:12px;justify-content:space-between"><span>פחות</span><span style="display:flex;gap:4px" id="heatlegend"></span><span>יותר</span></div>
+        </article>
+
+        <article class="card c-12" style="display:flex;gap:18px;align-items:center;background:linear-gradient(110deg,color-mix(in oklab,var(--brand-a) 13%,var(--surface-1)),var(--surface-1) 60%)">
+          <div class="avatar" style="width:46px;height:46px;background:linear-gradient(135deg,var(--brand-a),var(--brand-b));color:#fff"><svg width="22" height="22"><use href="#i-spark"/></svg></div>
+          <div style="flex:1"><b>המאמן החודשי</b> · <span style="color:var(--text-secondary)">יציאות ומסעדות עלו ל-₪1,512 (ממוצע ₪980). הורדה ל-₪1,000 בחודש תשאיר לך עוד <b class="num">₪6,100</b> בשנה – בלי לגעת בהוצאות ההכרחיות.</span></div>
+          <button class="btn btn-primary">בנה תוכנית</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- ═════════════ TRANSACTIONS ═════════════ -->
+    <section class="screen-wrap" data-screen="tx" hidden>
+      <div class="topbar">
+        <div class="greet"><h1>תנועות</h1><p>214 תנועות בנובמבר · <span class="num">−₪7,412</span></p></div>
+        <div style="display:flex;gap:10px"><button class="btn btn-ghost">ייצוא</button><button class="btn btn-primary">+ תנועה ידנית</button></div>
+      </div>
+      <div class="toolbar">
+        <div class="search" style="width:300px;box-shadow:none"><svg width="16" height="16"><use href="#i-search"/></svg>חיפוש…</div>
+        <span class="filter on"><svg><use href="#i-cal"/></svg>נובמבר</span>
+        <span class="filter"><svg><use href="#i-bank"/></svg>כל החשבונות</span>
+        <span class="filter"><svg><use href="#i-tag"/></svg>קטגוריה</span>
+        <span class="filter">לא נבדקו</span><span class="filter">תשלומים</span><span class="filter">מט״ח</span>
+      </div>
+      <div class="split-view">
+        <div class="card" style="padding:8px 12px" id="txlist"></div>
+        <aside class="card drawer">
+          <div class="drawer-head">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start">
+              <div>
+                <div style="font-size:13px;color:var(--text-muted)">12.11 · מקס ••4321 · חיוב ב-10.12</div>
+                <div style="font-size:21px;font-weight:700;margin-top:3px">Wolt</div>
+              </div>
+              <div class="amt" style="font-size:26px">−₪180</div>
+            </div>
+            <div class="cat-select"><span class="tag"><i style="background:var(--s4)"></i>אוכלים בחוץ</span>מזון מהיר ומשלוחים<span class="src chip">אלגוריתם · 85%</span></div>
+            <div style="display:flex;gap:8px;margin-top:12px"><span class="chip good"><svg><use href="#i-check"/></svg>נבדק</span><span class="chip">סמן</span><span class="chip">לא לספור</span></div>
+          </div>
+          <div class="drawer-body">
+            <div class="dtabs"><button>פרטים</button><button class="on">למה הקטגוריה</button><button>קישורים</button><button>איך נספר</button><button>פיצול</button><button>הערות</button><button>היסטוריה</button></div>
+            <div class="decision"><b>החלטה:</b> שקלול ראיות – "מזון מהיר ומשלוחים" (0.85). 6 מתוך 7 הפעמים הקודמות סיווגת את Wolt כך.</div>
+            <div class="pipeline"><span class="skip">ידני</span><span class="skip">קישור</span><span class="skip">מבני</span><span class="skip">כלל</span><span class="hit">ראיות</span><span>AI</span></div>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:6px">הטקסט המקורי → החתימה</div>
+            <div style="font-size:13.5px">"WOLT ENTERPRISES 7731 TEL AVIV" → <span class="sig">wolt</span> · מותג <span class="sig">וולט</span></div>
+            <div style="font-size:12px;color:var(--text-muted);margin:4px 0 14px">הוסר: מספר ארוך "7731" · עיר "tel aviv" · מילת רעש "enterprises"</div>
+            <div class="ev"><div><div>היסטוריה שלך <span class="src">· 6/7 תנועות, 5 ידני</span></div><div class="score"><span style="width:82%"></span></div></div><div class="num" style="text-align:left">0.82</div></div>
+            <div class="ev"><div><div>מאגר עסקים <span class="src">· "wolt"</span></div><div class="score"><span style="width:85%"></span></div></div><div class="num" style="text-align:left">0.85</div></div>
+            <div class="ev"><div><div>קטגוריית הכרטיס <span class="src">· "מסעדות"</span></div><div class="score"><span style="width:60%;opacity:.55"></span></div></div><div class="num" style="text-align:left;color:var(--text-muted)">0.18</div></div>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-top:12px">מקום שני: מסעדות ופאבים (0.41) · מנוע c1.0 · 12.11 21:04</div>
+            <div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-ghost btn-sm">שנה קטגוריה</button><button class="btn btn-ghost btn-sm">צור כלל קבוע</button></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ═════════════ CASHFLOW ═════════════ -->
+    <section class="screen-wrap" data-screen="cash" hidden>
+      <div class="topbar"><div class="greet"><h1>תזרים וחיובים קבועים</h1><p>תחזית שמרנית: חיובים בתאריך המוקדם, משכורת בתאריך המאוחר שלה</p></div></div>
+      <div class="grid">
+        <article class="card kpi c-3"><div class="label">קבועים לחודש</div><div class="val">₪9,214</div><div class="foot">14 פעילים · 2 ממתינים לאישור</div></article>
+        <article class="card kpi c-3"><div class="label">ירדו כבר</div><div class="val">₪6,580</div><div class="meter" style="margin-top:12px"><span style="width:71%;background:var(--s3)"></span></div></article>
+        <article class="card kpi c-3"><div class="label">נשארו החודש</div><div class="val">₪2,634</div><div class="foot">דרך כרטיסים: ₪1,120 (כבר בחיוב הכרטיס)</div></article>
+        <article class="card kpi c-3"><div class="label">התחייבויות בתשלומים</div><div class="val">₪3,150</div><div class="foot">3 עסקאות · אחרונה מסתיימת 05/27</div></article>
+        <article class="card c-12">
+          <div class="card-h"><h3>חיובים קבועים</h3><div class="seg"><button class="on">פעילים</button><button>לאישור</button><button>הסתיימו</button></div></div>
+          <div id="reclist"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ═════════════ MOBILE ═════════════ -->
+    <section class="screen-wrap" data-screen="mobile" hidden>
+      <div class="phones">
+        <div class="phone"><div class="screen"><div class="notch"></div><div class="m-status"></div>
+          <div class="m-body">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div><div style="font-size:12.5px;color:var(--text-muted)">ערב טוב</div><div style="font-weight:800;font-size:20px">ישראל</div></div><div class="month-pill" style="padding:7px 11px;font-size:12.5px">נובמבר</div></div>
+            <div class="m-hero">
+              <div style="font-size:12.5px;color:var(--text-secondary)">יתרה אמיתית</div>
+              <div class="hero-amount" style="font-size:40px"><span class="cur" style="font-size:24px">₪</span>15,240</div>
+              <div style="font-size:12px;color:var(--text-secondary)">מסגרת פנויה <span class="num">₪10,000</span></div>
+              <svg class="chart" id="mforecast" height="96" style="margin-top:6px"></svg>
+            </div>
+            <div class="alert" style="margin:12px 0;padding:11px 12px"><div class="alert-ic" style="width:32px;height:32px"><svg width="17" height="17"><use href="#i-alert"/></svg></div><div style="font-size:12.5px"><b>מקס 10.12 גדול מהיתרה</b><p style="font-size:11.5px">שפל צפוי <span class="num">−₪1,420</span></p></div></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div class="card kpi" style="padding:13px 14px"><div class="label" style="font-size:12px"><span class="dot" style="background:var(--s3)"></span>הכנסות</div><div class="val" style="font-size:21px;margin:4px 0 0">₪13,173</div></div>
+              <div class="card kpi" style="padding:13px 14px"><div class="label" style="font-size:12px"><span class="dot" style="background:var(--s2)"></span>הוצאות</div><div class="val" style="font-size:21px;margin:4px 0 0">₪7,412</div></div>
+            </div>
+            <div style="font-size:13px;font-weight:600;color:var(--text-secondary);margin:14px 2px 4px">אחרונות</div>
+            <div class="row" style="padding:9px 0"><div class="avatar" style="width:34px;height:34px;background:color-mix(in oklab,var(--s4) 18%,transparent);color:var(--s4)">W</div><div class="grow"><div class="t1" style="font-size:13.5px">Wolt</div><div class="t2">מזון מהיר</div></div><div class="amt" style="font-size:14px">−₪180</div></div>
+            <div class="row" style="padding:9px 0"><div class="avatar" style="width:34px;height:34px;background:color-mix(in oklab,var(--s1) 18%,transparent);color:var(--s1)">ש</div><div class="grow"><div class="t1" style="font-size:13.5px">שופרסל דיל</div><div class="t2">סופר ומכולת</div></div><div class="amt" style="font-size:14px">−₪612</div></div>
+          </div>
+          <div class="m-nav"><div class="on"><svg><use href="#i-home"/></svg>בית</div><div><svg><use href="#i-list"/></svg>תנועות</div><div><svg><use href="#i-inbox"/></svg>בדיקה</div><div><svg><use href="#i-chart"/></svg>ניתוח</div><div><svg><use href="#i-cog"/></svg>עוד</div></div>
+        </div></div>
+
+        <div class="phone"><div class="screen"><div class="notch"></div><div class="m-status"></div>
+          <div class="tg-head"><span style="color:var(--s1);font-size:14px">✕ סגור</span><div style="flex:1;text-align:center;font-weight:600;font-size:14px">FinTrack</div><span style="width:40px"></span></div>
+          <div class="m-body" style="padding-top:14px">
+            <div class="card" style="padding:16px;border-radius:20px">
+              <div style="font-size:12px;color:var(--text-muted)">12.11 · מקס ••4321 · קנייה</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><div style="font-weight:700;font-size:19px">Wolt</div><div class="amt" style="font-size:22px">−₪180</div></div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:8px">למה: 6 מתוך 7 הפעמים סיווגת כך</div>
+            </div>
+            <div style="font-size:13px;font-weight:600;color:var(--text-secondary);margin:16px 2px 8px">בחר קטגוריה</div>
+            <div class="cat-grid">
+              <div class="cat-btn on"><span class="ic" style="background:color-mix(in oklab,var(--s4) 20%,transparent)">🍔</span>מזון מהיר</div>
+              <div class="cat-btn"><span class="ic" style="background:color-mix(in oklab,var(--s4) 20%,transparent)">🍽️</span>מסעדות</div>
+              <div class="cat-btn"><span class="ic" style="background:color-mix(in oklab,var(--s4) 20%,transparent)">☕</span>בתי קפה</div>
+              <div class="cat-btn"><span class="ic" style="background:color-mix(in oklab,var(--s1) 20%,transparent)">🛒</span>סופר</div>
+              <div class="cat-btn"><span class="ic" style="background:color-mix(in oklab,var(--s2) 20%,transparent)">⛽</span>דלק</div>
+              <div class="cat-btn"><span class="ic" style="background:color-mix(in oklab,var(--s5) 20%,transparent)">🛍️</span>אונליין</div>
+            </div>
+            <div class="card" style="margin-top:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;border-radius:16px">
+              <span style="font-size:13px;flex:1">להחיל גם על 3 תנועות Wolt נוספות?</span><button class="btn btn-primary btn-sm">כן</button>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-ghost btn-sm" style="flex:1;justify-content:center">🧾 קבלה</button><button class="btn btn-ghost btn-sm" style="flex:1;justify-content:center">📝 הערה</button><button class="btn btn-ghost btn-sm" style="flex:1;justify-content:center">✂️ פיצול</button></div>
+          </div>
+        </div></div>
+      </div>
+    </section>
+
+    <div class="notes-box">
+      <h4>מה ההצעה כוללת</h4>
+      • <b>שפה עיצובית:</b> כהה כברירת מחדל ("Aurora") עם הילות צבע עדינות, כרטיסים מזכוכית כהה, פינות 22px, צללים רכים. מצב בהיר מלא (כפתור למעלה).<br>
+      • <b>טיפוגרפיה:</b> Heebo לטקסט עברי, Rubik עם ספרות טבלאיות לכל סכום – המספרים לא "קופצים" ומתיישרים.<br>
+      • <b>צבעי גרפים:</b> פלטה שעברה בדיקה ממוחשבת לעיוורון צבעים (protan/deutan/tritan) מול שני הרקעים; צבע לכל ישות קבוע ולא משתנה כשמסננים; צבעי סטטוס (חריגה/אזהרה/תקין) שמורים ותמיד עם אייקון ומילה.<br>
+      • <b>כל מספר עם "איך חושב?"</b>, ריחוף על כל גרף מציג ערכים מדויקים, זמניות בקו מקווקו.<br>
+      • בפועל: גופנים יוגשו מהשרת עצמו (בלי Google), אנימציות עדינות, תמיכה ב-reduced motion, ניווט מקלדת ו-⌘K לחיפוש מהיר.
+    </div>
+  </main>
+</div>
+<div class="tip" id="tip"></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const ils = (n) => (n < 0 ? '−' : '') + '₪' + Math.abs(Math.round(n)).toLocaleString('he-IL');
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; };
+const tip = $('#tip');
+function showTip(e, html) { tip.innerHTML = html; tip.classList.add('on'); const x = e.clientX, y = e.clientY; const w = tip.offsetWidth; tip.style.left = Math.min(window.innerWidth - w - 10, Math.max(10, x - w / 2)) + 'px'; tip.style.top = (y - tip.offsetHeight - 14) + 'px'; }
+function hideTip() { tip.classList.remove('on'); }
+
+/* ── data (demo) ─────────────────────────── */
+const fc = []; { let b = 15240;
+  // conservative forecast: card charges on their date, salary on the LATE edge of its window (8–11)
+  const E = { 8: [['שכירות', -4200, 'rec']], 9: [['חיוב כאל', -2890, 'card']], 12: [['הראל פנסיה', -1900, 'rec']], 14: [['ביטוח לאומי', 173, 'income']],
+    17: [['חיוב מקס', -6840, 'card']], 18: [['משכורת (צפויה, מאוחר)', 12800, 'income']], 25: [['ביטוח רכב', -288, 'rec']] };
+  const start = new Date(2026, 10, 23);
+  for (let i = 0; i <= 30; i++) { const d = new Date(start); d.setDate(d.getDate() + i);
+    const evs = E[i] || []; if (i > 0) b -= 59; for (const e of evs) b += e[1];
+    fc.push({ d, b, evs }); } }
+
+const months = ['דצמ׳','ינו׳','פבר׳','מרץ','אפר׳','מאי','יוני','יולי','אוג׳','ספט׳','אוק׳','נוב׳'];
+const inc = [12800,12900,12800,13400,12800,12800,12950,12800,13600,12800,12973,13173];
+const exp = [9100,8420,7980,8850,9620,8200,8740,10380,9110,8460,7890,7412];
+const cats = [
+  { n: 'משק בית', v: 2240, c: '--s1' }, { n: 'פיננסי וחיסכון', v: 1900, c: '--s3' }, { n: 'אוכלים בחוץ', v: 1512, c: '--s4' },
+  { n: 'קניות', v: 830, c: '--s2' }, { n: 'רכב ותחבורה', v: 456, c: '--s5' }, { n: 'בריאות', v: 260, c: '--s6' }, { n: 'פנאי', v: 140, c: '--s7' }, { n: 'אחר', v: 74, c: '--s8' },
+];
+
+/* ── forecast area (single series → no legend box needed, but markers carry meaning) ── */
+function forecast(svg, compact) {
+  svg.innerHTML = '';
+  const W = svg.clientWidth || 800, H = +svg.getAttribute('height'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const pad = compact ? { l: 4, r: 4, t: 8, b: 6 } : { l: 52, r: 12, t: 14, b: 26 };
+  const vals = fc.map((p) => p.b); const min = Math.min(...vals, 0) - 1500, max = Math.max(...vals) + 1500;
+  const x = (i) => pad.l + (i / (fc.length - 1)) * (W - pad.l - pad.r);
+  const y = (v) => pad.t + (1 - (v - min) / (max - min)) * (H - pad.t - pad.b);
+  const defs = el('defs', {}, svg);
+  const g1 = el('linearGradient', { id: 'fg' + (compact ? 'm' : ''), x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+  el('stop', { offset: '0%', 'stop-color': css('--s1'), 'stop-opacity': .38 }, g1); el('stop', { offset: '100%', 'stop-color': css('--s1'), 'stop-opacity': 0 }, g1);
+  const clip = el('clipPath', { id: 'below' + (compact ? 'm' : '') }, defs); el('rect', { x: 0, y: y(0), width: W, height: H }, clip);
+  if (!compact) for (let k = 0; k <= 4; k++) { const v = min + (k / 4) * (max - min); const yy = y(v); el('line', { x1: pad.l, x2: W - pad.r, y1: yy, y2: yy, class: 'grid-line' }, svg); const t = el('text', { x: pad.l - 8, y: yy + 4, 'text-anchor': 'end', class: 'tick' }, svg); t.textContent = ils(Math.round(v / 1000) * 1000); }
+  const pts = fc.map((p, i) => [x(i), y(p.b)]);
+  const step = pts.map((p, i) => (i ? `H${p[0]}V${p[1]}` : `M${p[0]},${p[1]}`)).join('');
+  el('path', { d: `${step}V${y(min)}H${pts[0][0]}Z`, fill: `url(#fg${compact ? 'm' : ''})` }, svg);
+  el('path', { d: `${step}V${y(min)}H${pts[0][0]}Z`, fill: css('--critical'), 'fill-opacity': .22, 'clip-path': `url(#below${compact ? 'm' : ''})` }, svg);
+  el('line', { x1: pad.l, x2: W - pad.r, y1: y(0), y2: y(0), stroke: css('--critical'), 'stroke-width': 1.5, 'stroke-dasharray': '5 5', opacity: .9 }, svg);
+  el('path', { d: step, fill: 'none', stroke: css('--s1'), 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+  // event markers
+  fc.forEach((p, i) => p.evs.forEach((e) => { if (compact && e[2] === 'rec') return;
+    const col = e[2] === 'income' ? css('--s3') : e[2] === 'card' ? css('--s2') : css('--text-muted');
+    el('circle', { cx: x(i), cy: y(p.b), r: compact ? 3.5 : 5, fill: col, stroke: css('--surface-1'), 'stroke-width': 2 }, svg); }));
+  // low point
+  let li = vals.indexOf(Math.min(...vals));
+  el('circle', { cx: x(li), cy: y(vals[li]), r: compact ? 5 : 7, fill: 'none', stroke: css('--critical'), 'stroke-width': 2 }, svg);
+  if (!compact) { const t = el('text', { x: x(li), y: y(vals[li]) + 22, 'text-anchor': 'middle', fill: css('--critical'), 'font-size': 12, 'font-family': 'Rubik', 'font-weight': 600 }, svg); t.textContent = 'שפל ' + ils(vals[li]);
+    [0, 7, 14, 21, 30].forEach((i) => { const t2 = el('text', { x: x(i), y: H - 6, 'text-anchor': 'middle', class: 'tick' }, svg); t2.textContent = fc[i].d.getDate() + '.' + (fc[i].d.getMonth() + 1); }); }
+  // crosshair hover
+  const cross = el('line', { y1: pad.t, y2: H - pad.b, stroke: css('--text-muted'), 'stroke-width': 1, opacity: 0 }, svg);
+  const dot = el('circle', { r: 5, fill: css('--s1'), stroke: css('--surface-1'), 'stroke-width': 2, opacity: 0 }, svg);
+  const hit = el('rect', { x: pad.l, y: 0, width: W - pad.l - pad.r, height: H, fill: 'transparent' }, svg);
+  hit.addEventListener('mousemove', (e) => { const r = svg.getBoundingClientRect(); const px = (e.clientX - r.left) * (W / r.width); const i = Math.max(0, Math.min(fc.length - 1, Math.round(((px - pad.l) / (W - pad.l - pad.r)) * (fc.length - 1)))); const p = fc[i];
+    cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('opacity', .6); dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(p.b)); dot.setAttribute('opacity', 1);
+    showTip(e, `<div class="t-h">${p.d.toLocaleDateString('he-IL', { weekday: 'short', day: 'numeric', month: 'numeric' })}</div><div class="t-r"><span><i style="background:${css('--s1')}"></i>יתרה צפויה</span><b class="num">${ils(p.b)}</b></div>${p.evs.map((e2) => `<div class="t-r" style="color:var(--text-secondary)"><span>${e2[0]}</span><span class="num">${ils(e2[1])}</span></div>`).join('')}`); });
+  hit.addEventListener('mouseleave', () => { cross.setAttribute('opacity', 0); dot.setAttribute('opacity', 0); hideTip(); });
+}
+
+/* ── sparklines ── */
+function spark(svg, data, col) { svg.innerHTML = ''; const W = svg.clientWidth || 200, H = 34; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); const mn = Math.min(...data), mx = Math.max(...data); const x = (i) => (i / (data.length - 1)) * W, y = (v) => 3 + (1 - (v - mn) / (mx - mn || 1)) * (H - 6);
+  const d = data.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join(''); el('path', { d: d + `L${W},${H}L0,${H}Z`, fill: css(col), 'fill-opacity': .12 }, svg); el('path', { d, fill: 'none', stroke: css(col), 'stroke-width': 2 }, svg); el('circle', { cx: x(data.length - 1), cy: y(data.at(-1)), r: 3.5, fill: css(col), stroke: css('--surface-1'), 'stroke-width': 2 }, svg); }
+
+/* ── grouped bars (2 series, 2px gap, rounded data-ends at the top) ── */
+function bars(svg) { svg.innerHTML = ''; const W = svg.clientWidth || 700, H = 250; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); const pad = { l: 52, r: 8, t: 10, b: 26 }; const max = 15000;
+  const y = (v) => pad.t + (1 - v / max) * (H - pad.t - pad.b); const gw = (W - pad.l - pad.r) / months.length; const bw = Math.min(16, gw / 2 - 4);
+  for (let k = 0; k <= 3; k++) { const v = (k / 3) * max; el('line', { x1: pad.l, x2: W - pad.r, y1: y(v), y2: y(v), class: 'grid-line' }, svg); const t = el('text', { x: pad.l - 8, y: y(v) + 4, 'text-anchor': 'end', class: 'tick' }, svg); t.textContent = ils(v); }
+  const rr = (x0, v, col) => { const h = y(0) - y(v), r = Math.min(4, h); return el('path', { d: `M${x0},${y(0)}V${y(v) + r}Q${x0},${y(v)} ${x0 + r},${y(v)}H${x0 + bw - r}Q${x0 + bw},${y(v)} ${x0 + bw},${y(v) + r}V${y(0)}Z`, fill: css(col) }, svg); };
+  months.forEach((m, i) => { const cx = pad.l + gw * i + gw / 2; const a = rr(cx - bw - 1, inc[i], '--s3'); const b = rr(cx + 1, exp[i], '--s2'); const t = el('text', { x: cx, y: H - 6, 'text-anchor': 'middle', class: 'tick' }, svg); t.textContent = m;
+    const hit = el('rect', { x: pad.l + gw * i, y: pad.t, width: gw, height: H - pad.t - pad.b, fill: 'transparent' }, svg);
+    hit.addEventListener('mousemove', (e) => { a.setAttribute('opacity', 1); showTip(e, `<div class="t-h">${m} 2026</div><div class="t-r"><span><i style="background:${css('--s3')}"></i>הכנסות</span><b class="num">${ils(inc[i])}</b></div><div class="t-r"><span><i style="background:${css('--s2')}"></i>הוצאות</span><b class="num">${ils(exp[i])}</b></div><div class="t-r" style="color:var(--text-secondary)"><span>נטו</span><span class="num">${ils(inc[i] - exp[i])}</span></div>`); });
+    hit.addEventListener('mouseleave', hideTip); });
+  // direct label on the last bar pair (selective)
+  const lx = pad.l + gw * 11 + gw / 2; const t = el('text', { x: lx + 1 + bw / 2, y: y(exp[11]) - 6, 'text-anchor': 'middle', fill: css('--text-secondary'), 'font-size': 11, 'font-family': 'Rubik' }, svg); t.textContent = ils(exp[11]);
+}
+
+/* ── donut (segments separated by a 2px surface gap) + legend table ── */
+function donut(svg) { svg.innerHTML = ''; const cx = 85, cy = 85, R = 78, r = 54; const tot = cats.reduce((s, c) => s + c.v, 0); let a0 = -Math.PI / 2;
+  cats.forEach((c) => { const a1 = a0 + (c.v / tot) * Math.PI * 2; const large = a1 - a0 > Math.PI ? 1 : 0;
+    const p = (rad, a) => `${cx + rad * Math.cos(a)},${cy + rad * Math.sin(a)}`;
+    const path = el('path', { d: `M${p(R, a0)}A${R},${R} 0 ${large} 1 ${p(R, a1)}L${p(r, a1)}A${r},${r} 0 ${large} 0 ${p(r, a0)}Z`, fill: css(c.c), stroke: css('--surface-1'), 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+    path.style.transition = 'transform .15s'; path.style.transformOrigin = '85px 85px';
+    path.addEventListener('mousemove', (e) => { path.style.transform = 'scale(1.035)'; showTip(e, `<div class="t-r"><span><i style="background:${css(c.c)}"></i>${c.n}</span><b class="num">${ils(c.v)}</b></div><div class="t-h">${Math.round((c.v / tot) * 100)}% מההוצאות</div>`); });
+    path.addEventListener('mouseleave', () => { path.style.transform = ''; hideTip(); }); a0 = a1; });
+  const t1 = el('text', { x: cx, y: cy - 2, 'text-anchor': 'middle', fill: css('--text-primary'), 'font-size': 19, 'font-weight': 700, 'font-family': 'Rubik' }, svg); t1.textContent = ils(tot);
+  const t2 = el('text', { x: cx, y: cy + 16, 'text-anchor': 'middle', fill: css('--text-muted'), 'font-size': 11 }, svg); t2.textContent = 'סה״כ הוצאות';
+  $('#catlist').innerHTML = cats.slice(0, 6).map((c) => `<div class="cat-row"><i style="background:var(${c.c})"></i><span>${c.n}</span><span class="pct">${Math.round((c.v / tot) * 100)}%</span><b class="num">${ils(c.v)}</b></div>`).join('');
+}
+
+/* ── heatmap (sequential single hue) ── */
+function heat() { const days = ['א','ב','ג','ד','ה','ו','ש']; const vals = [0,0,0,180,95,612,40,0,250,130,0,340,1900,80,260,55,0,420,90,180,0,30,0,0,0,0,0,0];
+  const steps = ['--seq-100','--seq-200','--seq-300','--seq-400','--seq-500','--seq-600'];
+  const h = $('#heat'); h.innerHTML = days.map((d) => `<div class="dow">${d}</div>`).join('');
+  vals.forEach((v, i) => { const s = v === 0 ? 'var(--surface-3)' : `var(${steps[Math.min(5, Math.floor(Math.log10(v + 1) * 1.6))]})`; const d = document.createElement('div'); d.style.background = s; d.style.opacity = i > 13 ? '.35' : '1';
+    d.addEventListener('mousemove', (e) => showTip(e, `<div class="t-h">${i + 10}.11</div><div class="t-r"><span>הוצאה</span><b class="num">${i > 13 ? '—' : ils(v)}</b></div>`)); d.addEventListener('mouseleave', hideTip); h.appendChild(d); });
+  $('#heatlegend').innerHTML = steps.map((s) => `<i style="display:inline-block;width:14px;height:14px;border-radius:4px;background:var(${s})"></i>`).join(''); }
+
+/* ── transactions list ── */
+function txlist() { const groups = [
+  ['היום · 23.11', [['W', 'Wolt', 'מזון מהיר ומשלוחים', '--s4', -180, 'מקס ••4321', 'sel'], ['פ', 'פז yellow', 'דלק וטעינה', '--s5', -340, 'מקס ••4321']]],
+  ['אתמול · 22.11', [['מ', 'מסעדה לא מוכרת', 'ללא סיווג', '--s8', -133, 'כאל ••0912', 'pending'], ['K', 'KSP', 'אלקטרוניקה · תשלום 2/6', '--s2', -450, 'מקס ••4321', 'inst'], ['H', 'HOTEL ATHENS', 'לינה · $100 · מרווח 4.6%', '--s7', -350, 'מקס ••4321', 'fx']]],
+  ['20.11', [['ב', 'ביטוח לאומי', 'קצבת ילדים', '--s3', 173, 'עו״ש', 'in'], ['ש', 'שופרסל דיל', 'סופר ומכולת', '--s1', -612, 'מקס ••4321'], ['N', 'NETFLIX.COM', 'מנויים · קבוע', '--s7', -54.9, 'מקס ••4321', 'rec']]],
+];
+  $('#txlist').innerHTML = groups.map(([d, rows]) => `<div class="day"><span>${d}</span><span class="num">${ils(rows.reduce((s, r) => s + r[4], 0))}</span></div>` + rows.map((r) => `
+    <div class="tx ${r[6] === 'sel' ? 'sel' : ''}"><div class="avatar" style="background:color-mix(in oklab,var(${r[3]}) 18%,transparent);color:var(${r[3]})">${r[0]}</div>
+      <div style="min-width:0"><div class="t1" style="font-weight:600;font-size:14.5px">${r[1]}</div><div class="t2" style="font-size:12.5px;color:var(--text-muted);display:flex;gap:6px;flex-wrap:wrap;margin-top:2px">
+        <span class="tag"><i style="background:var(${r[3]})"></i>${r[2]}</span><span>${r[5]}</span>${r[6] === 'pending' ? '<span class="chip warn" style="padding:0 7px">זמנית</span>' : ''}${r[6] === 'rec' ? '<span class="chip" style="padding:0 7px">🔁 קבוע</span>' : ''}</div></div>
+      <div class="amt ${r[4] > 0 ? 'in' : ''} ${r[6] === 'pending' ? 'pending-amt' : ''}">${r[4] > 0 ? '+' : ''}${ils(r[4])}</div></div>`).join('')).join(''); }
+
+/* ── recurring table ── */
+function reclist() { const rows = [
+  ['שכירות', 'הוראת קבע', 1, 4200, true, [4200,4200,4200,4200,4200,4200], 'good'], ['הראל פנסיה', 'חיסכון', 14, 1900, true, [1900,1900,1900,1900,1900,1900], 'good'],
+  ['נטפליקס', 'מנוי · בכרטיס', 3, 59.9, true, [54.9,54.9,54.9,54.9,54.9,59.9], 'up'], ['חברת החשמל', 'משתנה ₪310–₪520', 18, 410, false, [360,330,480,520,410,390], 'wait'],
+  ['ביטוח רכב', 'הוראת קבע', 22, 288, false, [288,288,288,288,288,0], 'miss'],
+];
+  $('#reclist').innerHTML = rows.map((r) => { const mx = Math.max(...r[5]); const bars = r[5].map((v) => `<span style="display:inline-block;width:7px;margin-inline-start:2px;border-radius:2px 2px 0 0;height:${v ? 6 + (v / mx) * 20 : 2}px;background:${v ? 'var(--s1)' : 'var(--critical)'};opacity:${v ? .85 : 1}"></span>`).join('');
+    const st = { good: '<span class="status" style="color:var(--good)"><svg><use href="#i-check"/></svg>ירד</span>', up: '<span class="status" style="color:var(--warning)"><svg><use href="#i-alert"/></svg>עלה ב-₪5</span>', wait: '<span class="status" style="color:var(--text-muted)"><svg><use href="#i-info"/></svg>צפוי ב-18</span>', miss: '<span class="status" style="color:var(--critical)"><svg><use href="#i-x"/></svg>לא ירד</span>' }[r[6]];
+    return `<div class="row"><div class="grow"><div class="t1">${r[0]}</div><div class="t2">${r[1]} · יום ${r[2]}</div></div><div style="display:flex;align-items:flex-end;height:28px;width:70px">${bars}</div><div style="width:110px;text-align:left">${st}</div><div class="amt" style="width:90px;text-align:left">${ils(-r[3])}</div></div>`; }).join(''); }
+
+function renderAll() { forecast($('#forecast')); forecast($('#mforecast'), true); spark($('#sp1'), inc, '--s3'); spark($('#sp2'), exp, '--s2'); bars($('#bars')); donut($('#donut')); heat(); txlist(); reclist(); }
+
+document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === t));
+  document.querySelectorAll('.screen-wrap').forEach((s) => (s.hidden = s.dataset.screen !== t.dataset.screen));
+  const nm = { home: 'בית', tx: 'תנועות', cash: 'תזרים וקבועים', mobile: 'בית' }[t.dataset.screen];
+  document.querySelectorAll('.side .nav').forEach((n) => n.classList.toggle('on', n.textContent.trim().startsWith(nm) && !(nm === 'בית' && n.textContent.trim() !== 'בית')));
+  requestAnimationFrame(renderAll);
+}));
+$('#themeBtn').addEventListener('click', () => { const r = document.documentElement; const dark = r.dataset.theme === 'dark'; r.dataset.theme = dark ? 'light' : 'dark'; $('#themeBtn').textContent = dark ? '🌙 מצב כהה' : '☀️ מצב בהיר'; renderAll(); });
+window.addEventListener('resize', renderAll);
+document.fonts.ready.then(renderAll);
+renderAll();
+</script>
+</body>
+</html>

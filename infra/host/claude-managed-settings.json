@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(docker exec ft2-*)",
+      "Bash(docker exec -it ft2-*)",
+      "Bash(docker cp ft2-*)",
+      "Bash(docker inspect ft2-*)",
+      "Bash(docker compose -p ft2 exec*)",
+      "Bash(*fintrack2-keys*)",
+      "Bash(*/var/lib/fintrack2*)",
+      "Bash(*/var/lib/docker/volumes/ft2_*)",
+      "Read(/run/fintrack2-keys/**)",
+      "Read(/var/lib/fintrack2/**)",
+      "Read(/var/lib/docker/volumes/ft2_*/**)"
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+node_modules
+**/node_modules
+apps/web/dist
+apps/web/dist-tma
+apps/web/dist-member
+.git
+backups
+infra/nginx/certs
+*.log

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.next/
+*.log
+.env
+.env.*
+secrets/
+keys/
+*.dump
+*.pem
+coverage/
+dist-tma/
+backups/
+infra/nginx/certs/
+dist-member/
